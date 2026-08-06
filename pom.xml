@@ -1,0 +1,41 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>dev._2lstudios</groupId>
+    <artifactId>sloxy-parent</artifactId>
+    <version>26.1-R0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>Sloxy</name>
+    <description>Sloxy is a Minecraft proxy, forked from FlameCord (itself a Waterfall fork).</description>
+
+    <modules>
+        <module>waterfall-flamecord</module>
+        <module>waterfall-bootstrap</module>
+    </modules>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!--
+        Vendors the original jar's non-FlameCord bytecode (Waterfall core,
+        Netty, Guava, etc.) as a single local artifact so builds don't depend
+        on the upstream Waterfall SNAPSHOT, which has moved past the exact
+        commit this fork was built against. See local-repo/README.md.
+    -->
+    <repositories>
+        <repository>
+            <id>sloxy-local-vendor</id>
+            <url>file://${maven.multiModuleProjectDirectory}/local-repo</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+</project>

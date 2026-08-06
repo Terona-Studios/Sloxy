@@ -1,0 +1,59 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>dev._2lstudios</groupId>
+        <artifactId>sloxy-parent</artifactId>
+        <version>26.1-R0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>waterfall-sloxy</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Waterfall-Sloxy</name>
+    <description>Sloxy adds security essentials and new configuration options (originally FlameCord)</description>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+    </properties>
+
+    <build>
+        <finalName>Waterfall-Sloxy</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+    </build>
+
+    <!--
+        Compiles against sloxy-vendor: a local artifact containing the exact
+        original bytecode of every class this jar shipped with, minus the
+        dev._2lstudios.flamecord / com.arkflame.flamecord / net.md_5.bungee.Bootstrap
+        classes reconstructed as source in this repo. This guarantees the
+        compile-time API surface exactly matches what the original jar was
+        built against (the upstream Waterfall SNAPSHOT has since moved past
+        this exact build, so resolving "latest" from repo.papermc.io would
+        pull mismatched APIs). See local-repo/README.md.
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>dev._2lstudios</groupId>
+            <artifactId>sloxy-vendor</artifactId>
+            <version>26.1-R0.1-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Only needed for the lombok.Generated marker annotation left on
+             Lombok-generated getters/setters by the decompiler; no annotation
+             processing happens here since the methods are already expanded. -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.42</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+</project>

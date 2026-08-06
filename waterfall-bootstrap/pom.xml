@@ -1,0 +1,114 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>dev._2lstudios</groupId>
+        <artifactId>sloxy-parent</artifactId>
+        <version>26.1-R0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>waterfall-bootstrap</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Waterfall-Bootstrap</name>
+    <description>Java 1.6 loader for Waterfall</description>
+
+    <properties>
+        <maven.compiler.release>11</maven.compiler.release>
+    </properties>
+
+    <!--
+        This module is the one that actually assembles the runnable proxy:
+        its own compiled classes (Bootstrap, the patched WaterfallConfiguration
+        lives in waterfall-sloxy instead) plus waterfall-sloxy's compiled
+        output plus sloxy-vendor's contents (everything else - Waterfall core,
+        Netty, Guava, etc.) get shaded together into one uber jar at `package`.
+        Both dependencies need compile scope here (not provided) so the shade
+        plugin actually bundles them - see local-repo/README.md for why
+        sloxy-vendor exists instead of a normal dependency on upstream
+        Waterfall.
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>dev._2lstudios</groupId>
+            <artifactId>sloxy-vendor</artifactId>
+            <version>26.1-R0.1-SNAPSHOT</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev._2lstudios</groupId>
+            <artifactId>waterfall-sloxy</artifactId>
+            <version>26.1-R0.1-SNAPSHOT</version>
+            <scope>compile</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- The packaged proxy jar. -->
+        <finalName>Sloxy</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.2</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <filters>
+                        <filter>
+                            <artifact>*:*</artifact>
+                            <excludes>
+                                <exclude>**/*.java</exclude>
+                                <exclude>**/*.SF</exclude>
+                                <exclude>**/*.DSA</exclude>
+                                <exclude>**/*.RSA</exclude>
+                            </excludes>
+                        </filter>
+                    </filters>
+                    <!--
+                        No PluginsCacheFileTransformer here, unlike the original
+                        upstream waterfall-bootstrap build. That transformer's job
+                        is to MERGE per-artifact Log4j2Plugins.dat fragments when
+                        shading many small dependency jars together (log4j-core,
+                        TerminalConsoleAppender, etc., each contributing its own
+                        fragment) - which is what the original multi-module build
+                        actually fed it.
+
+                        Our build's shape is different: sloxy-vendor.jar is a
+                        single pre-built artifact that already contains one
+                        complete, correctly-merged Log4j2Plugins.dat (carried
+                        through untouched from the original FlameCord.jar - see
+                        local-repo/README.md). It's the only source of this
+                        resource among our three shaded inputs (verified: neither
+                        waterfall-sloxy nor waterfall-bootstrap's own classes
+                        contribute one), so there is nothing left to merge.
+
+                        Running the transformer again on that single already-merged
+                        input is actively harmful here: confirmed by direct testing,
+                        it silently drops the resource instead of passing it through,
+                        which is what caused Log4j to lose TerminalConsoleAppender
+                        and LoggerNamePatternSelector at runtime ("No Log4j plugin
+                        descriptor was found in the classpath"). The classes
+                        themselves were never missing - only the plugin descriptor
+                        that lets Log4j find them. Leaving the transformer out lets
+                        the default shade behavior copy the one complete descriptor
+                        straight through unmodified, which is correct here.
+                    -->
+                    <transformers>
+                        <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                            <mainClass>net.md_5.bungee.Bootstrap</mainClass>
+                        </transformer>
+                    </transformers>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
