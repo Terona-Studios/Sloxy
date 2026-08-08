@@ -55,6 +55,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -62,6 +63,7 @@ import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import lombok.Generated;
+import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.CommandSender;
 import net.md_5.bungee.api.Favicon;
 import net.md_5.bungee.api.ProxyServer;
@@ -126,6 +128,7 @@ public class BungeeCord extends ProxyServer {
    public final PluginManager pluginManager;
    private ReconnectHandler reconnectHandler;
    private ConfigurationAdapter configurationAdapter = SloxyPaths.newPrimaryConfigAdapter();
+   private final AtomicInteger pendingListenerBinds = new AtomicInteger();
    private final Collection<String> pluginChannels = new HashSet<>();
    private final File pluginsFolder = new File("plugins");
    private final BungeeScheduler scheduler = new BungeeScheduler();
@@ -252,6 +255,8 @@ public class BungeeCord extends ProxyServer {
    }
 
    public void startListeners() {
+      this.pendingListenerBinds.set(this.config.getListeners().size());
+
       for (final ListenerInfo info : this.config.getListeners()) {
          if (info.isProxyProtocol()) {
             this.getLogger()
@@ -269,6 +274,20 @@ public class BungeeCord extends ProxyServer {
                   BungeeCord.this.getLogger().log(Level.INFO, "Listening on {0}", info.getSocketAddress());
                } else {
                   BungeeCord.this.getLogger().log(Level.WARNING, "Could not bind to host " + info.getSocketAddress(), future.cause());
+               }
+
+               if (BungeeCord.this.pendingListenerBinds.decrementAndGet() == 0) {
+                  BungeeCord.this.getLogger()
+                     .info(
+                        ChatColor.DARK_PURPLE
+                           + "["
+                           + ChatColor.AQUA
+                           + "Sloxy"
+                           + ChatColor.DARK_PURPLE
+                           + "] "
+                           + ChatColor.GREEN
+                           + "Sloxy has started successfully."
+                     );
                }
             }
          };

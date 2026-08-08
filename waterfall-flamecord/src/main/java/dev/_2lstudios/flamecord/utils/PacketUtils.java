@@ -194,7 +194,7 @@ public class PacketUtils {
    }
 
    private static PluginMessage createBrand(boolean modern) {
-      String text = ProxyServer.getInstance().getName() + " (" + ProxyServer.getInstance().getVersion() + ")";
+      String text = "Sloxy Proxy";
       String channel = modern ? "minecraft:brand" : "MC|Brand";
       ByteBuf brand = ByteBufAllocator.DEFAULT.heapBuffer();
       DefinedPacket.writeString(text, brand);

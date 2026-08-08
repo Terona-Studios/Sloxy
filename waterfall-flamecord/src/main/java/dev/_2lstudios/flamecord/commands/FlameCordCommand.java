@@ -1,7 +1,6 @@
 package dev._2lstudios.flamecord.commands;
 
 import dev._2lstudios.flamecord.FlameCord;
-import dev._2lstudios.flamecord.SloxyVersion;
 import dev._2lstudios.flamecord.antibot.check.LockdownCheck;
 import dev._2lstudios.flamecord.configuration.FlameCordConfiguration;
 import dev._2lstudios.flamecord.configuration.MessagesConfiguration;
@@ -206,10 +205,10 @@ public class FlameCordCommand extends Command {
                }
                break;
             default:
-               sender.sendMessage(TextComponent.fromLegacyText(messagesConfiguration.getTranslation("flamecord_help", SloxyVersion.getVersion())));
+               sender.sendMessage(TextComponent.fromLegacyText(messagesConfiguration.getTranslation("flamecord_help")));
          }
       } else {
-         sender.sendMessage(TextComponent.fromLegacyText(messagesConfiguration.getTranslation("flamecord_help", SloxyVersion.getVersion())));
+         sender.sendMessage(TextComponent.fromLegacyText(messagesConfiguration.getTranslation("flamecord_help")));
       }
    }
 }

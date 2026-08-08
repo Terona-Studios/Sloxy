@@ -18,7 +18,13 @@ public class MessagesConfiguration extends FlameConfig {
       Configuration legacyConfiguration = this.load(SloxyPaths.LEGACY_MESSAGES);
       Configuration configuration = this.load(SloxyPaths.MESSAGES);
       this.migrateIfUnexistant("flamecord_reload", "&aAll files had been successfully reloaded!", configuration, legacyConfiguration, "flamecord_reload");
-      this.migrateIfUnexistant("flamecord_help", "&8&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n&c&lSLOXY {0} COMMANDS\n&8&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n&7 /sloxy help: &fShows this message\n&7 /sloxy reload: &fReloads Sloxy files\n&7 /sloxy firewall <add/remove> <ip>: &fFirewall certain IPs\n&7 /sloxy accounts <add/remove/clear> <ip> [name]: &fManage player accounts\n&7 /sloxy lockdown: &fCheck lockdown status\n&7 /bplugins: &fShow the plugin list\n&7 /bip <player>: &fShow the IP and info of a player\n&7 /bkick <player>: &fKick a player from the proxy\n&8&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", configuration, legacyConfiguration, "flamecord_help");
+      this.migrateIfUnexistant(
+         "flamecord_help",
+         "&5&lSloxy &bCommands\n&8&m------------------------------\n&b/sloxy help &7- Shows this message\n&b/sloxy reload &7- Reloads Sloxy files\n&b/sloxy firewall <add/remove> <ip> &7- Manage firewall IPs\n&b/sloxy accounts <add/remove/clear> <ip|name> &7- Manage player accounts\n&b/sloxy lockdown &7- Check lockdown status\n&b/bplugins &7- Show the plugin list\n&b/bip <player> &7- Show player IP information\n&b/bkick <player> &7- Kick a player from the proxy\n&8&m------------------------------",
+         configuration,
+         legacyConfiguration,
+         "flamecord_help"
+      );
       this.migrateIfUnexistant("flamecord_nopermission", "&cYou don't have permission to do this!", configuration, legacyConfiguration, "flamecord_nopermission");
       this.migrateIfUnexistant("alert", "&8[&4Alert&8]&r ", configuration, legacyConfiguration, "alert");
       this.migrateIfUnexistant("already_connected", "&cYou are already connected to this server!", configuration, legacyConfiguration, "already_connected");

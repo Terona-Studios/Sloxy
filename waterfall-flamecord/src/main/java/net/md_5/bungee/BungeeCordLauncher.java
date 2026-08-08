@@ -28,9 +28,6 @@ public class BungeeCordLauncher {
       } else {
          BungeeCord bungee = new BungeeCord();
          ProxyServer.setInstance(bungee);
-         bungee.getLogger().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-         bungee.getLogger().info("  " + bungee.getName() + " version " + bungee.getVersion());
-         bungee.getLogger().info("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
          bungee.start();
          if (!options.has("noconsole")) {
             new WaterfallConsole().start();
