@@ -10,6 +10,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import dev._2lstudios.flamecord.FlameCord;
+import dev._2lstudios.flamecord.SloxyVersion;
 import dev._2lstudios.flamecord.antibot.LimboFilter;
 import dev._2lstudios.flamecord.balancer.Balancer;
 import dev._2lstudios.flamecord.commands.BungeeIPCommand;
@@ -461,7 +462,7 @@ public class BungeeCord extends ProxyServer {
 
    @Override
    public String getVersion() {
-      return "2.6.8";
+      return SloxyVersion.getVersion();
    }
 
    public final void reloadMessages() {
