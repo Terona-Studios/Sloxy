@@ -75,7 +75,6 @@ import net.md_5.bungee.protocol.packet.ServerLinks;
 import net.md_5.bungee.protocol.packet.SetCompression;
 import net.md_5.bungee.protocol.packet.ShowDialog;
 import net.md_5.bungee.protocol.packet.ShowDialogDirect;
-import net.md_5.bungee.protocol.packet.ResourcePackSend;
 import net.md_5.bungee.protocol.packet.StoreCookie;
 import net.md_5.bungee.protocol.packet.SystemChat;
 import net.md_5.bungee.protocol.packet.Title;
@@ -124,7 +123,6 @@ public final class UserConnection implements ProxiedPlayer {
    private Locale locale;
    private ForgeClientHandler forgeClientHandler;
    private ForgeServerHandler forgeServerHandler;
-   private volatile UUID pendingResourcePackId;
    private final Queue<DefinedPacket> packetQueue = new ArrayDeque<>();
    private final Unsafe unsafe = new Unsafe() {
       @Override
@@ -777,23 +775,6 @@ public final class UserConnection implements ProxiedPlayer {
          .map(link -> new Link(link.getType() != null ? Either.left(link.getType().ordinal()) : Either.right(link.getLabel()), link.getUrl()))
          .toArray(Link[]::new);
       this.unsafe.sendPacket(new ServerLinks(links));
-   }
-
-   @Override
-   public void setResourcePack(String url, String hash, boolean force, UUID uuid, BaseComponent prompt) {
-      int version = this.getPendingConnection().getVersion();
-      Preconditions.checkState(
-         version >= 47 && version <= 774,
-         "Resource packs are not supported for this client's protocol version (%s)",
-         version
-      );
-      UUID packId = uuid != null ? uuid : UUID.randomUUID();
-      this.pendingResourcePackId = packId;
-      this.unsafe.sendPacket(new ResourcePackSend(packId, url, hash, force, prompt));
-   }
-
-   public UUID getPendingResourcePackId() {
-      return this.pendingResourcePackId;
    }
 
    public boolean isDuringModernHandshake() {
